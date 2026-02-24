@@ -45,7 +45,7 @@ class LocationViewController: UIViewController {
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-//        updateBookingViewWithCurrentData()
+        updateBookingViewWithCurrentData()
     }
     
     private func setupMapView() {

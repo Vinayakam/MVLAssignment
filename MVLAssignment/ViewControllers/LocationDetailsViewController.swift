@@ -8,11 +8,13 @@
 import UIKit
 
 class LocationDetailsViewController: UIViewController {
-    var viewModel: LocationDetailsViewModel
-    var nickNameTextField: UITextField!
+    // MARK: - Properties
+    private let viewModel: LocationDetailsViewModel
+    private var nickNameTextField: UITextField!
     
     var onSave: ((LocationDetails) -> Void)?
     
+    // MARK: - Initialization
     init(viewModel: LocationDetailsViewModel) {
         self.viewModel = viewModel
         super.init(nibName: nil, bundle: nil)
@@ -22,97 +24,177 @@ class LocationDetailsViewController: UIViewController {
         fatalError("init(coder:) has not been implemented")
     }
     
+    // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
+        setupViewController()
         setupUI()
-        self.view.backgroundColor = .systemBackground
+        populateData()
     }
     
-    func setupUI() {
-        setupDetailsView()
+    // MARK: - Setup
+    private func setupViewController() {
+        view.backgroundColor = .systemBackground
+        title = viewModel.locationTitle
+        setupKeyboardDismissal()
     }
     
-    func setupDetailsView() {
-        let details = viewModel.locationDetails
-        let locationTitle = details.type == .locationA ? "Location A" : "Location B"
+    private func setupKeyboardDismissal() {
+        let tapGesture = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
+        view.addGestureRecognizer(tapGesture)
+    }
+    
+    private func setupUI() {
+        let containerStack = createContainerStack()
+        view.addSubview(containerStack)
         
-        var aqiValue: String = ""
-        if let aqi = details.aqi {
-            aqiValue = String(aqi)
-        } else {
-            aqiValue = "--"
-        }
+        NSLayoutConstraint.activate([
+            containerStack.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 20),
+            containerStack.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -20),
+            containerStack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 20)
+        ])
+    }
+    
+    // MARK: - UI Components
+    private func createContainerStack() -> UIStackView {
+        let detailsSection = createDetailsSection()
+        let nickNameSection = createNicknameSection()
         
-        let locationTextLabel = createLabel(with: "\(locationTitle) :")
-        locationTextLabel.font = .boldSystemFont(ofSize: 18)
-        let locationValueLabel = createLabel(with: details.fullAddress ?? "")
+        let containerStack = UIStackView(arrangedSubviews: [detailsSection, nickNameSection])
+        containerStack.axis = .vertical
+        containerStack.spacing = 80
+        containerStack.distribution = .fill
+        containerStack.translatesAutoresizingMaskIntoConstraints = false
         
-        let aqiTextLabel = createLabel(with: "AQI :")
-        aqiTextLabel.font = .boldSystemFont(ofSize: 18)
-        let aqiValueLabel = createLabel(with: aqiValue)
+        return containerStack
+    }
+    
+    private func createDetailsSection() -> UIStackView {
+        let locationRow = createInfoRow(
+            title: "Address:",
+            value: viewModel.fullAddress,
+            valueLines: 4
+        )
         
-        let locationHStack = UIStackView(arrangedSubviews: [locationTextLabel, locationValueLabel])
-        locationHStack.axis = .horizontal
-        locationHStack.spacing = 8
-        locationHStack.distribution = .fillProportionally
-        locationHStack.alignment = .top
+        let aqiRow = createInfoRow(
+            title: "AQI:",
+            value: viewModel.aqiDisplayValue
+        )
         
-        let aqiHStack = UIStackView(arrangedSubviews: [aqiTextLabel, aqiValueLabel])
-        aqiHStack.axis = .horizontal
-        aqiHStack.spacing = 8
-        aqiHStack.distribution = .fillProportionally
+        let detailsStack = UIStackView(arrangedSubviews: [locationRow, aqiRow])
+        detailsStack.axis = .vertical
+        detailsStack.spacing = 20
+        detailsStack.distribution = .fill
         
-        let detailsVStack = UIStackView(arrangedSubviews: [locationHStack, aqiHStack])
-        detailsVStack.axis = .vertical
-        detailsVStack.spacing = 20
-        detailsVStack.distribution = .fillProportionally
+        return detailsStack
+    }
+    
+    private func createInfoRow(title: String, value: String, valueLines: Int = 1) -> UIStackView {
+        let titleLabel = createLabel(with: title, isBold: true)
+        let valueLabel = createLabel(with: value, isBold: false, lines: valueLines)
         
+        // Set a fixed width for title label to ensure alignment
+        titleLabel.widthAnchor.constraint(equalToConstant: 80).isActive = true
+        
+        let stack = UIStackView(arrangedSubviews: [titleLabel, valueLabel])
+        stack.axis = .horizontal
+        stack.spacing = 8
+        stack.distribution = .fill
+        stack.alignment = .top
+        
+        // Title label maintains its fixed width
+        titleLabel.setContentHuggingPriority(.required, for: .horizontal)
+        titleLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        
+        // Value label expands to fill remaining space
+        valueLabel.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        valueLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        
+        return stack
+    }
+    
+    private func createNicknameSection() -> UIStackView {
         nickNameTextField = UITextField()
-        nickNameTextField.placeholder = "Enter nick name"
+        nickNameTextField.placeholder = "Enter nickname (max 20 characters)"
         nickNameTextField.borderStyle = .roundedRect
+        nickNameTextField.returnKeyType = .done
+        nickNameTextField.delegate = self
+        nickNameTextField.autocorrectionType = .no
         
         var config = UIButton.Configuration.filled()
         config.title = "Save"
         config.baseBackgroundColor = .systemBlue
         config.baseForegroundColor = .white
         config.cornerStyle = .medium
+        config.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 20, bottom: 12, trailing: 20)
+        
         let saveButton = UIButton(configuration: config)
         saveButton.addTarget(self, action: #selector(didTapSaveButton), for: .touchUpInside)
         
-        let nickNameVStack = UIStackView(arrangedSubviews: [nickNameTextField, saveButton])
-        nickNameVStack.axis = .vertical
-        nickNameVStack.spacing = 20
-        detailsVStack.distribution = .fillProportionally
+        let stack = UIStackView(arrangedSubviews: [nickNameTextField, saveButton])
+        stack.axis = .vertical
+        stack.spacing = 16
+        stack.distribution = .fill
         
-        let containerVStack = UIStackView(arrangedSubviews: [detailsVStack, nickNameVStack])
-        containerVStack.axis = .vertical
-        containerVStack.spacing = 120
-        containerVStack.distribution = .fillProportionally
-        
-        containerVStack.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(containerVStack)
-        
-        NSLayoutConstraint.activate([
-            containerVStack.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 20),
-            containerVStack.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -20),
-            containerVStack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 20)
-        ])
+        return stack
     }
     
-    @objc func didTapSaveButton(_ sender: UIButton) {
-        let nickName = nickNameTextField.text?.trimmingCharacters(in: .whitespaces)
-        if let nickName, !nickName.isEmpty {
-            viewModel.locationDetails.nickName = nickName
-            onSave?(viewModel.locationDetails)
+    private func createLabel(with text: String, isBold: Bool = false, lines: Int = 1) -> UILabel {
+        let label = UILabel()
+        label.text = text
+        label.textColor = .label
+        label.numberOfLines = lines
+        label.font = isBold ? .boldSystemFont(ofSize: 18) : .systemFont(ofSize: 16)
+        return label
+    }
+    
+    // MARK: - Data Population
+    private func populateData() {
+        if let nickname = viewModel.currentNickname {
+            nickNameTextField.text = nickname
         }
     }
     
-    func createLabel(with text: String) -> UILabel {
-        let label = UILabel()
-        label.text = text
-        label.textColor = .black
-        label.numberOfLines = 4
-        return label
+    // MARK: - Actions
+    @objc private func didTapSaveButton(_ sender: UIButton) {
+        guard viewModel.isValidNickname(nickNameTextField.text) else {
+            showAlert(title: "Invalid Input", message: "Please enter a valid nickname.")
+            return
+        }
+        
+        viewModel.updateNickname(nickNameTextField.text)
+        let updatedDetails = viewModel.getUpdatedLocationDetails()
+        onSave?(updatedDetails)
     }
+    
+    @objc private func dismissKeyboard() {
+        view.endEditing(true)
+    }
+    
+    // MARK: - Helper Methods
+    private func showAlert(title: String, message: String) {
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        present(alert, animated: true)
+    }
+}
 
+// MARK: - UITextFieldDelegate
+extension LocationDetailsViewController: UITextFieldDelegate {
+    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+        textField.resignFirstResponder()
+        return true
+    }
+    
+    func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
+        // Get the current text
+        let currentText = textField.text ?? ""
+        
+        // Calculate the new text after the change
+        guard let stringRange = Range(range, in: currentText) else { return false }
+        let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
+        
+        // Limit to 20 characters
+        return updatedText.count <= 20
+    }
 }

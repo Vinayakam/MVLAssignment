@@ -22,13 +22,3 @@ struct LocationDetails {
     }
 }
 
-nonisolated struct LocationResponse: Decodable {
-    let status: String
-    let data: LocationData
-    
-    struct LocationData: Decodable {
-        let aqi: Int
-    }
-}
-
-

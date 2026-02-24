@@ -7,16 +7,6 @@
 
 import Foundation
 import CoreLocation
-import GoogleMaps
-import Alamofire
-
-protocol GeocodingServiceProtocol {
-    func reverseGeocode(coordinate: CLLocationCoordinate2D) async throws -> LocationDetails?
-}
-
-protocol AQIServiceProtocol {
-    func fetchAQI(for city: String) async throws -> Int?
-}
 
 class LocationViewModel {
     private weak var coordinator: MainCoordinator?
@@ -52,14 +42,24 @@ class LocationViewModel {
         for coordinate: CLLocationCoordinate2D,
         type: LocationType
     ) async -> LocationDetails? {
+        print("🔍 Fetching location details for coordinate: \(coordinate.latitude), \(coordinate.longitude)")
+        
         guard var locationDetails = try? await geocodingService.reverseGeocode(coordinate: coordinate) else {
+            print("❌ Failed to geocode location")
             return nil
         }
         
         locationDetails.type = type
-        if let city = locationDetails.city,
-           let aqi = try? await aqiService.fetchAQI(for: city) {
-            locationDetails.aqi = aqi
+        print("📍 Geocoded city: \(locationDetails.city ?? "Unknown")")
+        
+        if let city = locationDetails.city {
+            print("🌫️ Fetching AQI for city: \(city)")
+            if let aqi = try? await aqiService.fetchAQI(for: city) {
+                locationDetails.aqi = aqi
+                print("✅ AQI fetched: \(aqi)")
+            } else {
+                print("⚠️ Failed to fetch AQI for \(city)")
+            }
         }
         
         return locationDetails
@@ -87,58 +87,6 @@ class LocationViewModel {
     
     func shouldShowBookButton() -> Bool {
         return locationBookingData.locationA != nil && locationBookingData.locationB != nil
-    }
-}
-
-// MARK: - Geocoding Service
-class GeocodingService: GeocodingServiceProtocol {
-    func reverseGeocode(coordinate: CLLocationCoordinate2D) async throws -> LocationDetails? {
-        let geocoder = GMSGeocoder()
-        
-        return try await withCheckedThrowingContinuation { continuation in
-            geocoder.reverseGeocodeCoordinate(coordinate) { response, error in
-                if let error = error {
-                    continuation.resume(throwing: error)
-                    return
-                }
-                
-                guard let address = response?.firstResult(),
-                      let lines = address.lines else {
-                    continuation.resume(returning: nil)
-                    return
-                }
-                
-                let fullAddress = lines.joined(separator: ", ")
-                let locationDetails = LocationDetails(
-                    location: coordinate,
-                    city: address.locality,
-                    country: address.country,
-                    fullAddress: fullAddress,
-                    aqi: nil,
-                    type: .locationA, // Default, will be overridden
-                    nickName: nil
-                )
-                
-                continuation.resume(returning: locationDetails)
-            }
-        }
-    }
-}
-
-// MARK: - AQI Service
-class AQIService: AQIServiceProtocol {
-    private let apiToken = "98e49f101a445608f991b0d19524a4b49a678ea2"
-    private let baseURL = "https://api.waqi.info/feed"
-    
-    func fetchAQI(for city: String) async throws -> Int? {
-        let urlString = "\(baseURL)/\(city)/?token=\(apiToken)"
-        
-        let response = await AF.request(urlString)
-            .serializingDecodable(LocationResponse.self)
-            .response
-        
-        let data = try response.result.get()
-        return data.data.aqi
     }
 }
 

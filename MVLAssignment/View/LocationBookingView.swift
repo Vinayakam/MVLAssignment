@@ -71,7 +71,7 @@ class LocationBookingView: UIView {
         label.textColor = .secondaryLabel
         label.backgroundColor = .white
         label.isUserInteractionEnabled = true
-        label.numberOfLines = 0
+        label.numberOfLines = 1
         return label
     }
     
