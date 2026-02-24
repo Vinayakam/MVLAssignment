@@ -6,3 +6,11 @@
 //
 
 import Foundation
+
+class LocationDetailsViewModel {
+    var locationDetails: LocationDetails
+    
+    init(locationDetails: LocationDetails) {
+        self.locationDetails = locationDetails
+    }
+}

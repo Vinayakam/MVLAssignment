@@ -6,3 +6,14 @@
 //
 
 import Foundation
+import CoreLocation
+
+struct LocationBooking {
+    var locationA: LocationDetails?
+    var locationB: LocationDetails?
+}
+
+enum LocationType {
+    case locationA
+    case locationB
+}

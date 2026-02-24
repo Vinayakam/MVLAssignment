@@ -6,6 +6,11 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		2F027A5E2F4B2331000D3564 /* GoogleMaps in Frameworks */ = {isa = PBXBuildFile; productRef = 2F027A5D2F4B2331000D3564 /* GoogleMaps */; };
+		2F027A632F4B67AC000D3564 /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = 2F027A622F4B67AC000D3564 /* Alamofire */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		2F027A112F4B13AD000D3564 /* MVLAssignment.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MVLAssignment.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -36,6 +41,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2F027A5E2F4B2331000D3564 /* GoogleMaps in Frameworks */,
+				2F027A632F4B67AC000D3564 /* Alamofire in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -78,6 +85,8 @@
 			);
 			name = MVLAssignment;
 			packageProductDependencies = (
+				2F027A5D2F4B2331000D3564 /* GoogleMaps */,
+				2F027A622F4B67AC000D3564 /* Alamofire */,
 			);
 			productName = MVLAssignment;
 			productReference = 2F027A112F4B13AD000D3564 /* MVLAssignment.app */;
@@ -107,6 +116,10 @@
 			);
 			mainGroup = 2F027A082F4B13AD000D3564;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				2F027A5C2F4B2331000D3564 /* XCRemoteSwiftPackageReference "ios-maps-sdk" */,
+				2F027A612F4B67AC000D3564 /* XCRemoteSwiftPackageReference "Alamofire" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 2F027A122F4B13AD000D3564 /* Products */;
 			projectDirPath = "";
@@ -149,7 +162,7 @@
 				INFOPLIST_FILE = MVLAssignment/Info.plist;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
-				INFOPLIST_KEY_UIMainStoryboardFile = Main;
+				INFOPLIST_KEY_UIMainStoryboardFile = "";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -180,7 +193,7 @@
 				INFOPLIST_FILE = MVLAssignment/Info.plist;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
-				INFOPLIST_KEY_UIMainStoryboardFile = Main;
+				INFOPLIST_KEY_UIMainStoryboardFile = "";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -341,6 +354,38 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		2F027A5C2F4B2331000D3564 /* XCRemoteSwiftPackageReference "ios-maps-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googlemaps/ios-maps-sdk";
+			requirement = {
+				kind = exactVersion;
+				version = 10.8.0;
+			};
+		};
+		2F027A612F4B67AC000D3564 /* XCRemoteSwiftPackageReference "Alamofire" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Alamofire/Alamofire.git";
+			requirement = {
+				kind = exactVersion;
+				version = 5.11.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		2F027A5D2F4B2331000D3564 /* GoogleMaps */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 2F027A5C2F4B2331000D3564 /* XCRemoteSwiftPackageReference "ios-maps-sdk" */;
+			productName = GoogleMaps;
+		};
+		2F027A622F4B67AC000D3564 /* Alamofire */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 2F027A612F4B67AC000D3564 /* XCRemoteSwiftPackageReference "Alamofire" */;
+			productName = Alamofire;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 2F027A092F4B13AD000D3564 /* Project object */;
 }
