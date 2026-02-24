@@ -29,6 +29,10 @@ class LocationViewModel {
         coordinator?.openLocationDetails(with: details)
     }
     
+    func showRideDetails() {
+        coordinator?.showRideDetails(with: locationBookingData)
+    }
+    
     func updateLocation(with newData: LocationDetails) {
         switch newData.type {
         case .locationA:
@@ -42,24 +46,14 @@ class LocationViewModel {
         for coordinate: CLLocationCoordinate2D,
         type: LocationType
     ) async -> LocationDetails? {
-        print("🔍 Fetching location details for coordinate: \(coordinate.latitude), \(coordinate.longitude)")
-        
         guard var locationDetails = try? await geocodingService.reverseGeocode(coordinate: coordinate) else {
-            print("❌ Failed to geocode location")
             return nil
         }
         
         locationDetails.type = type
-        print("📍 Geocoded city: \(locationDetails.city ?? "Unknown")")
-        
-        if let city = locationDetails.city {
-            print("🌫️ Fetching AQI for city: \(city)")
-            if let aqi = try? await aqiService.fetchAQI(for: city) {
-                locationDetails.aqi = aqi
-                print("✅ AQI fetched: \(aqi)")
-            } else {
-                print("⚠️ Failed to fetch AQI for \(city)")
-            }
+        if let city = locationDetails.city,
+           let aqi = try? await aqiService.fetchAQI(for: city) {
+            locationDetails.aqi = aqi
         }
         
         return locationDetails
@@ -89,4 +83,5 @@ class LocationViewModel {
         return locationBookingData.locationA != nil && locationBookingData.locationB != nil
     }
 }
+
 

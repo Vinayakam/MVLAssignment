@@ -42,6 +42,12 @@ class MainCoordinator: Coordinator {
         navigationController.pushViewController(locatonDetailsVC, animated: true)
     }
     
+    func showRideDetails(with booking: LocationBooking) {
+        let viewModel = RideDetailsViewModel(locationBooking: booking)
+        let rideDetailsVC = RideDetailsViewController(viewModel: viewModel)
+        navigationController.pushViewController(rideDetailsVC, animated: true)
+    }
+    
     func goBack() {
         navigationController.popViewController(animated: true)
     }

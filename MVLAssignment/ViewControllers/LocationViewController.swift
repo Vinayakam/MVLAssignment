@@ -194,8 +194,15 @@ class LocationViewController: UIViewController {
 // MARK: - LocationBookingViewDelegate
 extension LocationViewController: LocationBookingViewDelegate {
     func didTapLocationBookButton() {
-        Task { @MainActor in
-            await handleLocationBooking()
+        // Check if both locations are set (Book button clicked)
+        if viewModel.shouldShowBookButton() {
+            // Show ride details screen
+            viewModel.showRideDetails()
+        } else {
+            // Set location A or B
+            Task { @MainActor in
+                await handleLocationBooking()
+            }
         }
     }
     
