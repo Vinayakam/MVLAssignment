@@ -30,6 +30,7 @@ protocol NetworkServiceProtocol {
 enum NetworkEndpoint {
     case reverseGeocode
     case airQuality
+    case booking
     
     var baseURL: String {
         switch self {
@@ -37,6 +38,8 @@ enum NetworkEndpoint {
             return "https://api.bigdatacloud.net/data/reverse-geocode-client"
         case .airQuality:
             return "https://api.waqi.info/feed"
+        case .booking:
+            return "https://api.example.com/books" // Replace with actual API URL
         }
     }
 }

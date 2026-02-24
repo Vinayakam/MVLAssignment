@@ -43,9 +43,32 @@ class MainCoordinator: Coordinator {
     }
     
     func showRideDetails(with booking: LocationBooking) {
-        let viewModel = RideDetailsViewModel(locationBooking: booking)
-        let rideDetailsVC = RideDetailsViewController(viewModel: viewModel)
-        navigationController.pushViewController(rideDetailsVC, animated: true)
+        guard let locationA = booking.locationA,
+              let locationB = booking.locationB else {
+            return
+        }
+        
+        // Show loading indicator (you can add this later)
+        Task { @MainActor in
+            do {
+                // Call booking API
+                let bookingService = BookingService()
+                let response = try await bookingService.createBooking(
+                    locationA: locationA,
+                    locationB: locationB
+                )
+                
+                // Create ViewModel with response
+                let viewModel = RideDetailsViewModel(bookingResponse: response)
+                let rideDetailsVC = RideDetailsViewController(viewModel: viewModel)
+                navigationController.pushViewController(rideDetailsVC, animated: true)
+                
+            } catch {
+                // Handle error (show alert)
+                print("Booking failed: \(error.localizedDescription)")
+                // TODO: Show error alert to user
+            }
+        }
     }
     
     func goBack() {

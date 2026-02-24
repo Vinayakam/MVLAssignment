@@ -10,113 +10,64 @@ import CoreLocation
 
 class RideDetailsViewModel {
     // MARK: - Properties
-    private let locationBooking: LocationBooking
+    private let bookingResponse: BookingResponse
     
     // MARK: - Initialization
-    init(locationBooking: LocationBooking) {
-        self.locationBooking = locationBooking
+    init(bookingResponse: BookingResponse) {
+        self.bookingResponse = bookingResponse
     }
     
     // MARK: - Location A Properties
     var locationAAddress: String {
-        return locationBooking.locationA?.fullAddress ?? "N/A"
+        return bookingResponse.a.name
     }
     
     var locationAAQI: String {
-        if let aqi = locationBooking.locationA?.aqi {
+        if let aqi = bookingResponse.a.aqi {
             return String(aqi)
         }
         return "--"
     }
     
     var locationANickname: String {
-        return locationBooking.locationA?.nickName ?? "--"
+        return bookingResponse.a.name
+    }
+    
+    var locationACoordinates: String {
+        return String(format: "%.6f, %.6f", bookingResponse.a.latitude, bookingResponse.a.longitude)
     }
     
     var hasLocationA: Bool {
-        return locationBooking.locationA != nil
+        return true
     }
     
     // MARK: - Location B Properties
     var locationBAddress: String {
-        return locationBooking.locationB?.fullAddress ?? "N/A"
+        return bookingResponse.b.name
     }
     
     var locationBAQI: String {
-        if let aqi = locationBooking.locationB?.aqi {
+        if let aqi = bookingResponse.b.aqi {
             return String(aqi)
         }
         return "--"
     }
     
     var locationBNickname: String {
-        return locationBooking.locationB?.nickName ?? "--"
+        return bookingResponse.b.name
+    }
+    
+    var locationBCoordinates: String {
+        return String(format: "%.6f, %.6f", bookingResponse.b.latitude, bookingResponse.b.longitude)
     }
     
     var hasLocationB: Bool {
-        return locationBooking.locationB != nil
+        return true
     }
     
-    // MARK: - Price Calculation
+    // MARK: - Price
     var price: String {
-        let calculatedPrice = calculatePrice()
-        return String(format: "$%.2f", calculatedPrice)
-    }
-    
-    // MARK: - Business Logic
-    private func calculatePrice() -> Double {
-        guard let locationA = locationBooking.locationA,
-              let locationB = locationBooking.locationB else {
-            return 0.0
-        }
-        
-        // Calculate distance between two locations
-        let distance = calculateDistance(
-            from: locationA.location,
-            to: locationB.location
-        )
-        
-        // Base price calculation: $5 base + $2 per km
-        let basePrice = 5.0
-        let pricePerKm = 2.0
-        let distancePrice = distance * pricePerKm
-        
-        // AQI surcharge: if average AQI > 100, add 10% surcharge
-        let aqiSurcharge = calculateAQISurcharge(
-            aqiA: locationA.aqi,
-            aqiB: locationB.aqi
-        )
-        
-        let totalPrice = basePrice + distancePrice + aqiSurcharge
-        
-        return totalPrice
-    }
-    
-    private func calculateDistance(from: CLLocationCoordinate2D, to: CLLocationCoordinate2D) -> Double {
-        let locationA = CLLocation(latitude: from.latitude, longitude: from.longitude)
-        let locationB = CLLocation(latitude: to.latitude, longitude: to.longitude)
-        
-        // Distance in kilometers
-        let distanceInMeters = locationA.distance(from: locationB)
-        let distanceInKm = distanceInMeters / 1000.0
-        
-        return distanceInKm
-    }
-    
-    private func calculateAQISurcharge(aqiA: Int?, aqiB: Int?) -> Double {
-        guard let aqiA = aqiA, let aqiB = aqiB else {
-            return 0.0
-        }
-        
-        let averageAQI = Double(aqiA + aqiB) / 2.0
-        
-        if averageAQI > 100 {
-            // 10% surcharge if AQI is high
-            let basePrice = 5.0
-            return basePrice * 0.1
-        }
-        
-        return 0.0
+        return String(format: "₩%.0f", bookingResponse.price)
     }
     
     // MARK: - Validation
